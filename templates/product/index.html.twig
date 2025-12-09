@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des Produits{% endblock %}
+
+{% block body %}
+    <h1>Liste des Produits</h1>
+    {% for product in products %}
+    {% if product.quantity < 5 %}
+        <button type="button" class="btn btn-primary">
+            Attention au stock de {{ product.name }} <span class="badge text-bg-danger">{{ product.quantity }}</span>
+        </button>
+    {% endif %}
+    {% endfor %}
+    <div class="btn-group " role="group" aria-label="Button group with nested dropdown">
+  <button type="button" class="btn btn-info ">Filtrer</button>
+  <div class="btn-group" role="group">
+    <button id="btnGroupDrop1" type="button" class="btn btn-info dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>
+
+{% set seen_category_ids = [] %}
+
+<div class="dropdown-menu">
+    <a class="dropdown-item" href="{{ path('app_product_index') }}">Toutes les catégories</a>
+
+    {% for product in products %}
+        {% set category = product.category %}
+        {% set category_id = category.id %}
+        {% set category_name = category.name %}
+
+        
+        {% if category_id not in seen_category_ids %}
+            
+            <a class="dropdown-item" 
+              
+               href="{{ path('app_product_index', {'categoryId': category_id}) }}">
+                {{ category_name }}
+            </a>
+
+            
+            {% set seen_category_ids = seen_category_ids|merge([category_id]) %}
+        {% endif %}
+    {% endfor %}
+</div>
+  </div>
+</div>
+    <br><br>
+    <table class="table">
+        <thead class="table-info">
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Category</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody class="table-light">
+        {% for product in products %}
+            <tr>
+                <td>{{ product.id }}</td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.description }}</td>
+                <td>{{ product.price }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>{{ product.category.name }}</td>
+                <td>
+                    <a href="{{ path('app_product_show', {'id': product.id}) }}" class="btn btn-success btn-sm">show</a>
+                    <a href="{{ path('app_product_edit', {'id': product.id}) }}" class="btn btn-warning btn-sm">edit</a>
+                    <a href="{{ path('app_product_update_stock', {'id': product.id}) }}" class="btn btn-info btn-sm">update stock</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    
+    <a href="{{ path('app_product_new') }}">Create new</a>
+{% endblock %}
